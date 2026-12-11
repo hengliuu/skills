@@ -5,14 +5,14 @@
     "url": "https://github.com/hengliuu"
   },
   "metadata": {
-    "description": "A personal agentic engineering workflow for AI coding harnesses: the Golden Rules working-style file, a planning-to-review workflow with gates, engineering guidelines, and portable agent roles. Works as a Claude Code plugin, or on any harness through the skills CLI.",
-    "version": "1.6.2"
+    "description": "A personal agentic engineering workflow for AI coding harnesses: the Golden Rules working-style file, a planning-to-review workflow with gates, engineering guidelines, and portable agent roles. Works as a Claude Code plugin, as a Pi package, or on any harness through the skills CLI.",
+    "version": "1.7.0"
   },
   "plugins": [
     {
       "name": "hengliuu-skills",
       "source": "./",
-      "description": "A personal agentic engineering workflow for AI coding harnesses: the Golden Rules working-style file, a planning-to-review workflow with gates, engineering guidelines, and portable agent roles. Works as a Claude Code plugin, or on any harness through the skills CLI. Layers on superpowers, installed separately, and optionally on EGM. An optional jev skill adds a fast judgment layer through your own TypeSafe key, and stays off until you allow folders.",
+      "description": "A personal agentic engineering workflow for AI coding harnesses: the Golden Rules working-style file, a planning-to-review workflow with gates, engineering guidelines, and portable agent roles. Works as a Claude Code plugin, as a Pi package, or on any harness through the skills CLI. Layers on superpowers, installed separately, and optionally on EGM. An optional jev skill adds a fast judgment layer through your own TypeSafe key, and stays off until you allow folders.",
       "category": "workflow",
       "keywords": [
         "workflow",

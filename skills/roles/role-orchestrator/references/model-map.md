@@ -141,6 +141,29 @@ Precedence, highest first: the dispatch's per-call `model` / `effort`, then the 
 file, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the session. `CLAUDE_CODE_EFFORT_LEVEL`
 overrides every effort setting, so leave it unset in sessions that dispatch roles.
 
+## Pi
+
+The agent files in `pi/agents/` are loaded by [pi-subagents](https://github.com/nicobailon/pi-subagents)
+and register as `hengliuu-skills.<role>` (their `package` field), so they never shadow its
+builtin `worker` and `reviewer`. Pi's `thinking` takes Claude Code's `effort` levels.
+
+| Role | `model` | `thinking` | `tools` | `skills` |
+| --- | --- | --- | --- | --- |
+| orchestrator | — | — | — | — |
+| worker | `anthropic/claude-sonnet-5-5` | `medium` | — | `role-base`, `role-worker`, `karpathy-guidelines` |
+| chore | `anthropic/claude-haiku-5-5` | `medium` | — | `role-base`, `role-chore`, `karpathy-guidelines` |
+| designer | `anthropic/claude-opus-5-5` | `high` | — | `role-base`, `role-designer`, `karpathy-guidelines` |
+| reviewer | `anthropic/claude-opus-5-5` | `high` | `read`, `grep`, `find`, `ls`, `bash` | `role-reviewer`, `karpathy-guidelines` |
+| product | `anthropic/claude-opus-5-5` | `medium` | — | `role-product` |
+| project-manager | `anthropic/claude-opus-5-5` | `medium` | — | `role-project-manager` |
+
+- **`skills`** are bare names: pi has no plugin namespace. Install the skills one way only (the
+  Pi package or `npx skills`), or pi keeps the first copy it finds and warns about the rest.
+- **No `autoCompactWindow`.** Pi compacts by its own `compaction` settings.
+- **Per call or per machine:** `subagent` takes `model` per call, and pi-subagents'
+  `subagents.agentOverrides.<name>` setting pins a role on one machine, for example a reviewer
+  from another model family. Name the override in the batch notes, as for a per-call change.
+
 ## Sources
 
 Checked 2026-10-11 against Claude Code 2.1.296. The advisor facts in the profiles section

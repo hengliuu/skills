@@ -1,0 +1,20 @@
+{
+  "name": "hengliuu-skills",
+  "version": "1.7.0",
+  "private": true,
+  "description": "The hengliuu-skills workflow as a Pi package: the Golden Rules in every session, the one-shot karpathy and review gates, the skills, and the six roles as pi-subagents agents.",
+  "keywords": ["pi-package"],
+  "license": "MIT",
+  "repository": "https://github.com/hengliuu/skills",
+  "type": "module",
+  "pi": {
+    "extensions": ["./pi/extensions/hengliuu-skills.ts"],
+    "skills": ["./skills"],
+    "subagents": {
+      "agents": ["./pi/agents"]
+    }
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}
