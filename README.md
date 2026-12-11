@@ -79,6 +79,15 @@ namespaced, for example `hengliuu-skills:workflow-map`.
 > switch them off: remove the folder from `hooks_allow`. See
 > [the jev setup](skills/engineering/jev/references/setup.md).
 
+On [pi](https://pi.dev), the repo is a Pi package. Its extension loads the rules and runs the
+same gates, and the roles dispatch through [pi-subagents](https://github.com/nicobailon/pi-subagents):
+
+```
+pi install git:github.com/obra/superpowers
+pi install npm:pi-subagents
+pi install git:github.com/hengliuu/skills
+```
+
 opencode, Codex, Gemini CLI, Antigravity, Kiro and other harnesses install the same skills
 with `npx skills@latest add hengliuu/skills`, plus one manual step for the rules.
 See [docs/install.md](docs/install.md).
@@ -138,6 +147,8 @@ skills you choose. These skills own the process around the code, not the code st
 .claude-plugin/   marketplace and plugin manifests
 skills/           workflow, engineering and roles, one folder per skill
 agents/           the six role agents for Claude Code
+pi/               the Pi package's extension and the six role agents for pi-subagents
+package.json      the Pi package manifest
 hooks/            session-start rules, gates and their tests
 templates/        a starter AGENTS.md for your own projects
 ```

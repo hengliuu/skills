@@ -23,6 +23,7 @@ running it, and skips review.
 | You use | How the rules load | What you do |
 |---|---|---|
 | Claude Code with the `hengliuu-skills` plugin | The plugin's SessionStart hook injects them | Nothing |
+| pi with the `hengliuu-skills` Pi package | The package's extension adds them to the system prompt | Nothing |
 | Any other harness, or Claude Code without the plugin | Nothing loads them automatically | Link the file once: [per-harness steps](#load-the-global-context-per-harness) |
 
 **Where the file comes from.** The `golden-rules` skill exists only to carry it.
@@ -79,6 +80,56 @@ answer, or doesn't know it, has not loaded the file.
 
 Installed plugins live in `~/.claude/plugins/`, managed by Claude Code. There is nothing
 to symlink, and it works the same on macOS, Linux and Windows.
+
+## Setup on pi
+
+[pi](https://pi.dev) installs this repo as a Pi package: the skills, an extension that loads
+the global context and runs the gates, and the six roles as agent files.
+
+1. **Install superpowers** (mandatory). Its Pi package also loads `using-superpowers` into
+   every session:
+   ```
+   pi install git:github.com/obra/superpowers
+   ```
+2. **Install pi-subagents** (mandatory for the roles). Pi has no subagent tool of its own, and
+   the role agent files register through this package:
+   ```
+   pi install npm:pi-subagents
+   ```
+3. **Install EGM** (optional). [pi-elephant-goldfish](https://github.com/nsanta/pi-elephant-goldfish)
+   is a community port with its own reviewer spawner. It copies EGM's content at a fixed
+   upstream commit, so it can trail the plugin:
+   ```
+   pi install npm:pi-elephant-goldfish
+   ```
+4. **Install the package.**
+   ```
+   pi install git:github.com/hengliuu/skills
+   ```
+   Skills keep their bare names (`karpathy-guidelines`), and the roles register as
+   `hengliuu-skills.<role>`. Install the skills **one way only**: if you also ran
+   `npx skills add`, pi keeps the first copy it finds and warns about every other one. Remove
+   those (`npx skills remove`) or exclude them in `~/.pi/agent/settings.json` (`skills`:
+   `"-~/.agents/skills/<name>"`).
+5. **Verify.** Open a new session and run the check in
+   [Global context](#global-context-mandatory). The startup listing (`Ctrl+O`) shows
+   `pi/extensions/hengliuu-skills.ts` under Extensions.
+
+**What runs on pi.** Pi needs Python 3.9+ for the gates, as Claude Code does.
+
+| Claude Code hook | On pi |
+|---|---|
+| SessionStart: Golden Rules, superpowers check | The extension, at every run. It also notes a missing pi-subagents |
+| `gate.py`: karpathy and review gates | The extension, calling the same `gate.py`. Reading a skill's `SKILL.md` or running `/skill:<name>` counts as invoking it |
+| `map_gate.py`, `dispatch_check.py` | Not ported yet |
+| jev's router and done-check | Not ported yet. The `jev` skill's scripts run as on any harness |
+| `check-codebase-map.sh` | Not ported yet |
+
+**Run pi in a sandbox.** Pi has no permission prompts: every tool call runs with your
+account's rights. [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) runs pi in a
+microVM (`sbx run --kit docker.io/sbx/pi-kit:latest pi`) and keeps provider keys on the
+host. Pick the `Balanced` network policy: it allows the AI provider APIs, package managers
+and code hosts by default.
 
 ## Setup on other harnesses
 
@@ -254,6 +305,7 @@ the file's contents there, and paste again whenever `npx skills update` reports
 | Harness | Command |
 |---|---|
 | Claude Code (plugins) | `/plugin marketplace update hengliuu` |
+| pi | `pi update --extensions` |
 | Anything installed through the skills CLI | `npx skills@latest update -g` (`npx skills list` shows what that is) |
 
 If you linked the global context as described above, an update reaches your sessions on
