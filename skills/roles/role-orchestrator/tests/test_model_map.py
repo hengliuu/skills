@@ -16,24 +16,26 @@ MAP_PATH = SKILL_DIR / "references" / "model-map.md"
 PLUGIN_ROOT = SKILL_DIR.parents[2]
 SKILLS_ROOT = PLUGIN_ROOT / "skills"
 AGENTS_DIR = PLUGIN_ROOT / "agents"
+PI_AGENTS_DIR = PLUGIN_ROOT / "pi" / "agents"
 PLUGIN_NAME = "hengliuu-skills"
 
 COLUMNS = ("model", "effort", "autoCompactWindow", "tools", "skills")
+PI_COLUMNS = ("model", "thinking", "tools", "skills")
 ABSENT = "—"
 COMPACT_MIN, COMPACT_MAX = 100_000, 1_000_000
 
 
-def claude_code_table(text: str) -> dict[str, dict[str, str]]:
-    """Rows of the first table under '## Claude Code', keyed by role."""
-    section = text.split("## Claude Code", 1)[1].split("\n## ", 1)[0]
+def claude_code_table(text: str, heading: str = "Claude Code", columns=COLUMNS) -> dict[str, dict[str, str]]:
+    """Rows of the first table under '## <heading>', keyed by role."""
+    section = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
     rows = [line for line in section.splitlines() if line.startswith("|")]
     header = [cell.strip(" `") for cell in rows[0].strip("|").split("|")]
-    if header != ["Role", *COLUMNS]:
+    if header != ["Role", *columns]:
         raise AssertionError(f"unexpected model-map header: {header}")
     table = {}
     for line in rows[2:]:
         cells = [cell.strip() for cell in line.strip("|").split("|")]
-        table[cells[0]] = dict(zip(COLUMNS, (normalise(c) for c in cells[1:])))
+        table[cells[0]] = dict(zip(columns, (normalise(c) for c in cells[1:])))
     return table
 
 
@@ -116,6 +118,36 @@ class AgentFileTests(unittest.TestCase):
                     expected = row[column]
                     actual = fields.get(column, ABSENT)
                     self.assertEqual(actual, expected, f"{role}.md {column}")
+
+
+@unittest.skipUnless(PI_AGENTS_DIR.is_dir(), "pi agent files ship only with the Pi package")
+class PiAgentFileTests(unittest.TestCase):
+    def setUp(self) -> None:
+        table = claude_code_table(MAP_PATH.read_text(), "Pi", PI_COLUMNS)
+        self.agent_roles = {role: row for role, row in table.items() if role != "orchestrator"}
+
+    def test_same_roles_as_claude_code(self) -> None:
+        claude = {role for role in claude_code_table(MAP_PATH.read_text()) if role != "orchestrator"}
+        self.assertEqual(set(self.agent_roles), claude)
+
+    def test_one_agent_file_per_mapped_role(self) -> None:
+        files = {path.stem for path in PI_AGENTS_DIR.glob("*.md")}
+        self.assertEqual(files, set(self.agent_roles))
+
+    def test_agent_frontmatter_matches_map(self) -> None:
+        for role, row in self.agent_roles.items():
+            fields = frontmatter(PI_AGENTS_DIR / f"{role}.md")
+            with self.subTest(role=role):
+                self.assertEqual(fields.get("name"), role)
+                self.assertEqual(fields.get("package"), PLUGIN_NAME, "namespaced, as on Claude Code")
+                for column in PI_COLUMNS:
+                    self.assertEqual(fields.get(column, ABSENT), row[column], f"{role}.md {column}")
+
+    def test_preloaded_skills_exist(self) -> None:
+        for role, row in self.agent_roles.items():
+            for name in row["skills"].split(", "):
+                with self.subTest(role=role, skill=name):
+                    self.assertEqual(len(sorted(SKILLS_ROOT.glob(f"*/{name}/SKILL.md"))), 1)
 
 
 if __name__ == "__main__":

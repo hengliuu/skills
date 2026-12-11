@@ -33,6 +33,12 @@ skills, context, hooks and manifests. Read `README.md` for what's inside and how
   **namespaced** name (`hengliuu-skills:role-worker`) because a bare name resolves to a project or user
   skill of the same name first. `autoCompactWindow` takes an integer (`300000`, never `300K`: that is
   rejected at load with only a debug-log warning, and the agent keeps the session's window).
+- `package.json` and `pi/` — the same tree as a Pi package. `pi/extensions/hengliuu-skills.ts` is
+  the pi side of `hooks/hooks.json`: it adds the Golden Rules and a setup note to the system prompt
+  and sends `edit`, `write` and `bash` calls to `hooks/gate.py` (payload `harness: "pi"`), so gate
+  logic and its tests stay in Python. `pi/agents/*.md` are the roles for pi-subagents, registered
+  as `hengliuu-skills.<role>` and kept in step with the model map's Pi table by
+  `test_model_map.py`. `map_gate.py`, `dispatch_check.py` and jev's hooks are not ported.
 - `hooks/hooks.json` — all hooks of the plugin. The SessionStart hook injects the Golden Rules and warns
   when the superpowers prerequisite isn't installed (it accepts a plugin install or a skills-CLI install
   in `~/.claude/skills/` or project `.claude/skills/`). EGM is optional and gets no warning:
@@ -78,8 +84,8 @@ skills, context, hooks and manifests. Read `README.md` for what's inside and how
    `plugin.json` version. The working-style rules carry **no version of their own** —
    the skills CLI tracks them by content hash and names them in `npx skills update`,
    which is a signal that cannot drift the way a hand-typed number does. Bump
-   `marketplace.json` metadata version with it. Do both **in the same
-   commit** as the change — a skill edit without a version bump is an incomplete change
+   `marketplace.json` metadata version and `package.json` (the Pi package) with it. Do all
+   three **in the same commit** as the change — a skill edit without a version bump is an incomplete change
    (installed caches key on the version and will not pick it up).
 3. **Never vendor a skill we don't own** (superpowers, graft, graphify, grill-me, …) — list it in README's "Builds on"
    section and have the depending plugin check for it in a SessionStart hook.

@@ -89,7 +89,8 @@ medium feature takes the two stages that matter most for it. This is a
 [decision point](#decision-points). The evidence is the request or intent, the modules it
 touches, and whether EGM is installed. Its skills are human-only, so they never appear in
 your skill list: look for its reviewer agents (`egm-design`, `egm-zoom-out` and the rest)
-among the available agent types, and ask when they don't tell. EGM is optional, so nothing
+among the available agent types, and ask when they don't tell. On pi, EGM comes from the
+`pi-elephant-goldfish` package, and its `egm_goldfish` tool is the sign it is installed. EGM is optional, so nothing
 warns when it is absent. Stop at the first row that fits.
 
 | The work | Design path |

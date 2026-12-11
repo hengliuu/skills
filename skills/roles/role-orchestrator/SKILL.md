@@ -120,6 +120,17 @@ Report: as role-base says; questions go in the report, not to the human
   extends a role preloads `hengliuu-skills:role-base` and `hengliuu-skills:role-<x>` and adds only
   its delta.
 
+## On pi
+
+- Needs [pi-subagents](https://github.com/nicobailon/pi-subagents); the Pi package's agent files
+  register through it as `hengliuu-skills.<role>`. Without it, say so and run the batch solo.
+- Dispatch with the `subagent` tool: `{ agent: "hengliuu-skills.<role>", task, cwd: <worktree> }`,
+  or a `tasks` list of those for independent tasks that run together. `cwd` is what puts an
+  agent in its worktree, so set it on every dispatch.
+- Model per call: `subagent` takes `model` (`provider/id`, a `:level` suffix sets thinking).
+  The agent file's `model` and `thinking` mirror the Pi table in the model map.
+- Do not use pi-subagents' `worktree: true`; create worktrees as above.
+
 ## On other harnesses
 
 There are no agent files. Dispatch with the harness's own subagent or process mechanism,

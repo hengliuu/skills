@@ -11,6 +11,9 @@ never a loop. Subagents are skipped (their agent files preload karpathy, and the
 merge), with one exception: a subagent's Agent call with a `name` is always denied, because
 with agent teams on it spawns a teammate at several times the cost, and dropping the name is
 the way through. HENGLIUU_GATES=off disables all three.
+
+On pi, pi/extensions/hengliuu-skills.ts sends the same payload with `harness: "pi"`: pi's tool
+names, and the session branch's read and subagent calls inline instead of a transcript path.
 """
 
 import json
@@ -37,7 +40,9 @@ _INTERPRETER = re.compile(r"\b(?:python3?|node|ruby|perl|deno|bun)\b[^\n|;]*(?:<
 _WRITE_API = re.compile(r"write_text|write_bytes|\.write\(|open\([^)]*['\"][wa]|writeFileSync|writeFile\(|File\.write")
 _MERGE = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(merge|cherry-pick)\b([^;&|\n]*)")
 _BASE_REF = re.compile(r"^(?:origin|upstream)/|^(?:main|master|develop|HEAD)$")
-REVIEWER_AGENT = re.compile(r"(?:^|:)(?:reviewer|code-reviewer)$")
+REVIEWER_AGENT = re.compile(r"(?:^|[:.])(?:reviewer|code-reviewer)$")  # pi-subagents namespaces with a dot
+PI_TOOLS = {"edit": "Edit", "write": "Write", "bash": "Bash"}
+_SKILL_FILE = re.compile(r"(?:^|/)([\w.-]+)/SKILL\.md$")
 
 
 def bash_writes_code(command: str) -> bool:
@@ -85,17 +90,36 @@ def transcript_calls(path: str, needle: str) -> list[dict]:
     return calls
 
 
-def skill_ran(path: str, skill: str) -> bool:
+def pi_calls(raw: list) -> list[dict]:
+    """Pi has no Skill or Agent tool: a skill loads by reading its SKILL.md, a role through `subagent`."""
+    calls: list[dict] = []
+    for call in raw:
+        if not isinstance(call, dict):
+            continue
+        if call.get("tool") == "read":
+            match = _SKILL_FILE.search(str(call.get("path", "")))
+            if match:
+                calls.append({"tool": "Skill", "skill": match.group(1)})
+        elif call.get("tool") == "subagent":
+            for item in [call, *(call.get("tasks") or []), *(call.get("chain") or [])]:
+                if isinstance(item, dict) and item.get("agent"):
+                    calls.append({"tool": "Agent", "subagent_type": item["agent"]})
+        else:
+            calls.append(call)
+    return calls
+
+
+def skill_ran(lookup, skill: str) -> bool:
     return any(call["tool"] == "Skill" and str(call.get("skill", "")).split(":")[-1] == skill
-               for call in transcript_calls(path, skill))
+               for call in lookup(skill))
 
 
-def review_ran(path: str) -> bool:
-    if skill_ran(path, "requesting-code-review"):
+def review_ran(lookup) -> bool:
+    if skill_ran(lookup, "requesting-code-review"):
         return True
     return any(call["tool"] in ("Agent", "Task")
                and REVIEWER_AGENT.search(str(call.get("subagent_type", "")))
-               for call in transcript_calls(path, "reviewer"))
+               for call in lookup("reviewer"))
 
 
 def should_block(session: str, gate: str, satisfied) -> bool:
@@ -123,25 +147,32 @@ def main() -> None:
         return
     payload = json.load(sys.stdin)
     tool, args = payload.get("tool_name"), payload.get("tool_input") or {}
+    if payload.get("harness") == "pi":
+        tool, args = PI_TOOLS.get(tool, tool), {**args, "file_path": args.get("path")}
+        calls = pi_calls(payload.get("calls") or [])
+        lookup = lambda needle: calls  # noqa: E731
+    else:
+        lookup = lambda needle: transcript_calls(payload.get("transcript_path", ""), needle)  # noqa: E731
     if payload.get("agent_id"):
         if tool == "Agent" and args.get("name"):
             deny("Dispatched agents spawn without a `name` (hengliuu-skills gate): with agent teams on, "
                  "a named spawn becomes a teammate at several times the cost. Drop `name` and "
                  "retry. If your brief needs a team, stop and say so in your report instead.")
         return
-    session, transcript = str(payload.get("session_id", "")), payload.get("transcript_path", "")
+    session = str(payload.get("session_id", ""))
     command = str(args.get("command", "")) if tool == "Bash" else ""
 
     path = str(args.get("file_path") or args.get("notebook_path") or "")
     if (CODE_FILE.search(path) if tool != "Bash" else bash_writes_code(command)) \
-            and should_block(session, "karpathy", lambda: skill_ran(transcript, "karpathy-guidelines")):
+            and should_block(session, "karpathy", lambda: skill_ran(lookup, "karpathy-guidelines")):
         deny("Golden Rule: invoke karpathy-guidelines before writing code (hengliuu-skills gate, "
-             "once per session). Invoke it with the Skill tool, then retry. If this edit is "
-             "trivial, say so and retry: the gate will not fire again this session.")
+             "once per session). Invoke it with the Skill tool (on pi, read its SKILL.md), then "
+             "retry. If this edit is trivial, say so and retry: the gate will not fire again this "
+             "session.")
         return
 
     if tool == "Bash" and merges_work_branch(command) \
-            and should_block(session, "review", lambda: review_ran(transcript)):
+            and should_block(session, "review", lambda: review_ran(lookup)):
         deny("Golden Rule: no reviewer ran in this session before this merge (hengliuu-skills gate, "
              "once per session). Dispatch a reviewer on the range (without subagents, invoke "
              "requesting-code-review), then merge. If review already happened elsewhere, say "

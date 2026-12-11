@@ -38,7 +38,7 @@ jobs:
         run: |
           python - <<'PY'
           import glob, json, os, sys
-          files = glob.glob(".claude-plugin/*.json") + glob.glob("hooks/*.json")
+          files = glob.glob(".claude-plugin/*.json") + glob.glob("hooks/*.json") + ["package.json"]
           bad = []
           for f in files:
               try:
@@ -49,6 +49,10 @@ jobs:
           for plugin in market["plugins"]:
               if not os.path.isdir(plugin["source"]):
                   bad.append(f"marketplace source missing: {plugin['source']}")
+          versions = {f: json.load(open(f)).get("version") for f in (".claude-plugin/plugin.json", "package.json")}
+          versions["marketplace.json metadata"] = market["metadata"]["version"]
+          if len(set(versions.values())) != 1:
+              bad.append(f"versions differ, bump them together: {versions}")
           if bad:
               print("\n".join(bad))
               sys.exit(1)
