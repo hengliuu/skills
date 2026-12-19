@@ -1,6 +1,6 @@
 {
   "name": "hengliuu-skills",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "private": true,
   "description": "The hengliuu-skills workflow as a Pi package: the Golden Rules in every session, the one-shot karpathy and review gates, the skills, and the six roles as pi-subagents agents.",
   "keywords": ["pi-package"],

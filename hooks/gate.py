@@ -167,8 +167,7 @@ def main() -> None:
             and should_block(session, "karpathy", lambda: skill_ran(lookup, "karpathy-guidelines")):
         deny("Golden Rule: invoke karpathy-guidelines before writing code (hengliuu-skills gate, "
              "once per session). Invoke it with the Skill tool (on pi, read its SKILL.md), then "
-             "retry. If this edit is trivial, say so and retry: the gate will not fire again this "
-             "session.")
+             "retry. The gate will not fire again this session.")
         return
 
     if tool == "Bash" and merges_work_branch(command) \

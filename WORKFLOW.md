@@ -144,7 +144,7 @@ the fix goes into the design doc first and the build reruns from it. Create
 ## Stage 3 — Build
 
 **The plan file on disk is the source of truth for progress.** Upstream
-`writing-plans` / `executing-plans` only write to ephemeral TodoWrite, so a plan is
+`writing-plans` / `executing-plans` only write to the session's todo list, so a plan is
 ticked task by task in the file itself, as each task is verified — never batched at the
 end. A session that dies mid-plan must leave a file that tells the truth.
 
