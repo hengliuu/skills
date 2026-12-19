@@ -5,8 +5,9 @@ A project `AGENTS.md`/`CLAUDE.md` overrides these where they conflict.
 
 ## Code work
 
-Invoke `karpathy-guidelines` before writing, reviewing, or refactoring code — it
-carries the reasoning behind each rule. Trivial edits don't need it.
+Invoke `karpathy-guidelines` before writing, reviewing, or refactoring code, including a
+one-line fix, because small edits are where unrequested changes and restating comments slip
+in. On a trivial edit, apply less of it, not none of it.
 
 Comment only what the code cannot say: a why, a constraint, a non-obvious consequence.
 A comment restating the line below it is noise the reader still has to check against the
@@ -16,7 +17,7 @@ Verification is part of the task, not a step after it. Work is done when its suc
 criterion has been checked and you can say what you ran. "Should work" is not done;
 report failures with their output.
 
-## Review — this is where the bottleneck is
+## Before declaring work done
 
 Generation is cheap; review costs human time, so spend the effort there. Dispatch the
 `reviewer` role (`role-reviewer`) before declaring work done, or invoke `requesting-code-review`
@@ -74,11 +75,13 @@ and reviewer on opus. Name the role, model and effort in the reply each time you
 ## Codebase map (project work)
 
 Read the codebase map before exploring by hand, and treat codebase questions as graph
-queries. Either map counts — `graft/` or `graphify-out/`. Never bulk-read a codebase;
-when there is no map, aim Grep at the directories the task actually touches.
+queries. Either map counts: `graft/` or `graphify-out/`. Don't bulk-read a codebase, because
+every file read fills the context the rest of the task needs. When there is no map, aim
+Grep at the directories the task actually touches.
 `workflow-map` covers the commands, and when to build, refresh, or install one.
 
 ## Autonomous runs
 
 Invoke `loop-discipline` before starting any autonomous loop (`/goal` or `/loop` on Claude
-Code). A loop without a hard cap and a stall exit is banned.
+Code). Give every loop a hard cap and a stall exit, because a loop without them keeps
+spending after it stops making progress.
