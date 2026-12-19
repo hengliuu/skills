@@ -211,6 +211,7 @@ class StopHookTest(unittest.TestCase):
             {"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "name": "Read", "input": {"file_path": "a.py"}},
                 {"type": "tool_use", "name": "Edit", "input": {"file_path": "a.py"}},
+                {"type": "tool_use", "name": "TaskUpdate", "input": {"taskId": "1", "status": "completed"}},
                 {"type": "tool_use", "name": "Agent", "input": {"prompt": "run tests"}},
                 {"type": "tool_use", "name": "Bash", "input": {"command": "pytest -q"}},
             ]}},

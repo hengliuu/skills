@@ -17,7 +17,10 @@ from jev_client import JevError, api_key, ask, is_allowed, load_config, log
 
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 # Tools that cannot verify anything; listing them as "commands" only dilutes the evidence.
-READ_ONLY_TOOLS = {"Read", "Grep", "Glob", "Skill", "ToolSearch", "TodoWrite", "WebFetch", "WebSearch"}
+READ_ONLY_TOOLS = {
+    "Read", "Grep", "Glob", "Skill", "ToolSearch", "TodoWrite", "WebFetch", "WebSearch",
+    "TaskCreate", "TaskGet", "TaskList", "TaskUpdate", "TaskStop",
+}
 # No command can verify a note, a handoff or a memory file. In the first three weeks of
 # logs, 7 of the 8 blocks were turns that only wrote one, so prose edits do not count.
 PROSE_SUFFIXES = {".md", ".mdx", ".txt"}
