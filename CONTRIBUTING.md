@@ -8,8 +8,14 @@ Thanks for helping. A few rules keep the repo coherent.
   (`python3 -m unittest discover -s hooks/tests`, and the same for
   `skills/roles/role-orchestrator/tests`), and `claude plugin validate . --strict`.
 - Hooks must run on Python 3.9, macOS's `/usr/bin/python3`. Run their tests with it too.
-- Bump the `version` in `.claude-plugin/plugin.json` on every change in behaviour. Claude
-  Code only delivers an update when the version changes.
+- Bump the `version` on every change in behaviour, in `.claude-plugin/plugin.json`,
+  `.claude-plugin/marketplace.json` and `package.json` together. CI fails when they differ, and
+  Claude Code only delivers an update when the version changes.
+- Changed `pi/` or `package.json`? Install pi in the repo without saving it
+  (`npm install --no-save --ignore-scripts @earendil-works/pi-coding-agent`) and run
+  `node scripts/pi_smoke.mjs`.
+- Open an issue before a new skill or anything larger than a fix, so nobody writes work that
+  does not fit.
 
 ## Writing skills
 
@@ -42,4 +48,5 @@ hooks/                            hooks.json, scripts and tests/
 templates/                        starter AGENTS.md for new repos
 docs/                             install guide for every harness
 scripts/validate_skills.py        the skill and manifest checks CI runs
+scripts/pi_smoke.mjs              loads the repo as a Pi package, run by CI
 ```

@@ -1,0 +1,31 @@
+name: Bug
+description: A skill, hook or role does the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste the prompt that triggered it if you can. Remove keys, client names and private code first.
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Harness
+      options: [Claude Code, pi, Other]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The harness version, the plugin version and your OS
+      placeholder: Claude Code 2.1.357, hengliuu-skills 1.7.1, macOS
+    validations:
+      required: true
+  - type: input
+    id: part
+    attributes:
+      label: Skill, hook or role
+      placeholder: karpathy-guidelines, hooks/gate.py

@@ -1,0 +1,20 @@
+name: Idea
+description: A new skill or a change to one
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong today without it?
+      description: A real session beats a hypothetical one.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should happen instead?
+  - type: input
+    id: upstream
+    attributes:
+      label: Does another skill already do this?
+      description: If one does the job, this repo links to it instead of copying it.

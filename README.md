@@ -85,8 +85,11 @@ same gates, and the roles dispatch through [pi-subagents](https://github.com/nic
 ```
 pi install git:github.com/obra/superpowers
 pi install npm:pi-subagents
-pi install git:github.com/hengliuu/skills
+pi install npm:hengliuu-skills
 ```
+
+It changes how every session behaves: the Golden Rules join the system prompt, and the first edit
+waits until `karpathy-guidelines` is read. Start pi with `HENGLIUU_GATES=off` to turn the gates off.
 
 opencode, Codex, Gemini CLI, Antigravity, Kiro and other harnesses install the same skills
 with `npx skills@latest add hengliuu/skills`, plus one manual step for the rules.
