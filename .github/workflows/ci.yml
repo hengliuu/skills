@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Pi and Claude Code change under a quiet repo.
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   hooks:
@@ -68,6 +75,16 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python scripts/validate_skills.py
+
+  pi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-save --ignore-scripts @earendil-works/pi-coding-agent@latest
+      - run: node scripts/pi_smoke.mjs
 
   plugin-validate:
     runs-on: ubuntu-latest

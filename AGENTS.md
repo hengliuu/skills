@@ -72,8 +72,8 @@ skills, context, hooks and manifests. Read `README.md` for what's inside and how
   repos (not for this repo), with `AGENTS.md.example` beside it filled in for a made-up project.
   `context/AGENTS.md` and `agents/reviewer.md` are **symlinks** into `skills/` and `agents/`, so there
   is one copy of each and no drift.
-- `docs/install.md`, `scripts/validate_skills.py`, `.github/workflows/ci.yml` — install guide, the skill
-  and manifest checks, and CI.
+- `docs/install.md`, `scripts/validate_skills.py`, `scripts/pi_smoke.mjs`, `.github/` — install guide, the skill
+  and manifest checks, the Pi load check, and CI with the issue and PR templates.
 
 ## Rules for editing this repo
 
