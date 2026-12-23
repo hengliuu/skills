@@ -104,8 +104,10 @@ the global context and runs the gates, and the six roles as agent files.
    ```
 4. **Install the package.**
    ```
-   pi install git:github.com/hengliuu/skills
+   pi install npm:hengliuu-skills
    ```
+   `pi install git:github.com/hengliuu/skills` follows `main` instead of the published version. Use
+   one of the two: pi treats them as different packages and would load both.
    Skills keep their bare names (`karpathy-guidelines`), and the roles register as
    `hengliuu-skills.<role>`. Install the skills **one way only**: if you also ran
    `npx skills add`, pi keeps the first copy it finds and warns about every other one. Remove
