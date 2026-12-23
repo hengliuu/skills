@@ -58,7 +58,7 @@ class MapGate(unittest.TestCase):
             handle.writelines(json.dumps(entry) + "\n" for entry in entries)
 
     def run_raw(self, stdin: str, env: dict | None = None) -> subprocess.CompletedProcess:
-        run_env = {**os.environ, "TMPDIR": self.tmp.name, "PATH": f"{self.bin}:{os.environ['PATH']}",
+        run_env = {**os.environ, "HOME": self.tmp.name, "TMPDIR": self.tmp.name, "PATH": f"{self.bin}:{os.environ['PATH']}",
                    **(env or {})}
         return subprocess.run([sys.executable, str(GATE)], input=stdin, capture_output=True,
                               text=True, env=run_env)

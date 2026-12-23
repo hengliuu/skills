@@ -33,7 +33,7 @@ class DispatchCheck(unittest.TestCase):
                    "tool_input": {"prompt": "p", "description": "d", **tool_input}}
         result = subprocess.run(
             [sys.executable, str(CHECK)], input=json.dumps(payload), capture_output=True, text=True,
-            env={**os.environ, "TMPDIR": self.tmp.name, "CLAUDE_PLUGIN_ROOT": str(HOOKS.parent),
+            env={**os.environ, "HOME": self.tmp.name, "TMPDIR": self.tmp.name, "CLAUDE_PLUGIN_ROOT": str(HOOKS.parent),
                  **(env or {})}, check=True)
         if not result.stdout.strip():
             return ""

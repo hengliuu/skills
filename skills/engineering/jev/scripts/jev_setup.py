@@ -96,8 +96,8 @@ def _write_key_file(key: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(descriptor, "w") as handle:
+        path.chmod(0o600)  # an existing file keeps its old mode otherwise
         handle.write(key + "\n")
-    path.chmod(0o600)  # an existing file keeps its old mode otherwise
 
 
 def store_key(read_secret: Callable[[str], str] = getpass.getpass) -> None:

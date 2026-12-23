@@ -24,7 +24,6 @@ import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -392,11 +391,12 @@ def graft_evidence(transcript: Path | None, cwd: str) -> GraftEvidence:
 
 
 class AgentState:
-    """Lines read and denials per file for one agent, kept in a temp file between hook calls."""
+    """Lines read and denials per file for one agent, kept in a file between hook calls."""
 
     def __init__(self, key: str) -> None:
         safe_key = re.sub(r"[^\w-]", "_", key)
-        self.path = Path(tempfile.gettempdir()) / "hengliuu-skills-gates" / f"{safe_key}.map.json"
+        # Not the temp folder: on Linux every user shares it, so another one could plant or block these files.
+        self.path = Path.home() / ".cache/hengliuu-skills/gates" / f"{safe_key}.map.json"
         try:
             self.files: dict[str, dict[str, int]] = json.loads(self.path.read_text())
         except (OSError, ValueError):
@@ -407,7 +407,7 @@ class AgentState:
 
     def save(self) -> bool:
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             self.path.write_text(json.dumps(self.files))
             return True
         except OSError:

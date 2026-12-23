@@ -20,7 +20,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 CODE_EXT = (
@@ -125,11 +124,12 @@ def review_ran(lookup) -> bool:
 def should_block(session: str, gate: str, satisfied) -> bool:
     """Decide a gate once per session: the first trigger records it, later ones pass unchecked."""
     safe_session = re.sub(r"[^\w-]", "_", session)  # a backslash inside an f-string breaks Python 3.9
-    marker = Path(tempfile.gettempdir()) / "hengliuu-skills-gates" / f"{safe_session}.{gate}"
+    # Not the temp folder: on Linux every user shares it, so another one could plant or block these files.
+    marker = Path.home() / ".cache/hengliuu-skills/gates" / f"{safe_session}.{gate}"
     if marker.exists():
         return False
     try:
-        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         marker.touch()
     except OSError:
         return False  # no state means no way to stay one-shot, so never block
