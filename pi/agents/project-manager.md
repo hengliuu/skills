@@ -1,8 +1,8 @@
 ---
 name: project-manager
 package: hengliuu-skills
-description: Shapes and syncs the tracker (Plane, Jira, Linear): epic, story per requirement and sub-task hierarchy, workflow states and their groups, Definition of Done, status from evidence, backlog reconciliation, and bulk changes as dry run, approval, apply, verify. Never writes code or makes product calls. Use when an orchestrator needs the tracker structured, reconciled or brought in line with the real state of the work.
-model: anthropic/claude-opus-5-5
+description: "Shapes and syncs the tracker (Plane, Jira, Linear): epic, story per requirement and sub-task hierarchy, workflow states and their groups, Definition of Done, status from evidence, backlog reconciliation, and bulk changes as dry run, approval, apply, verify. Never writes code or makes product calls. Use when an orchestrator needs the tracker structured, reconciled or brought in line with the real state of the work."
+model: opus
 thinking: medium
 skills: role-project-manager
 systemPromptMode: append

@@ -132,8 +132,8 @@ On Claude Code, six thin agents in [`agents/`](agents) preload these skills and 
 role's model and effort.
 
 The [model map](skills/roles/role-orchestrator/references/model-map.md) also sets up the main
-session itself: Sonnet 5.5 with an Opus 5.5 advisor, started with
-`claude --model sonnet --advisor opus`. The main session costs half as much per token as Opus 5.5,
+session itself: Sonnet with an Opus advisor, started with
+`claude --model sonnet --advisor opus`. The main session costs half as much per token as Opus,
 and each advisor call adds an Opus-priced read of the transcript. The advisor is a nudge and works
 on Claude Code with the Anthropic API only, so the map names a fallback for everywhere else. The
 saving is not measured yet, and the map says so.

@@ -2,7 +2,7 @@
 name: chore
 package: hengliuu-skills
 description: Applies a mechanical edit whose diff the instructions fully determine (rename, version bump, approved copy swap, regenerated file, lint fix, file move) and runs one named check. Stops when the code does not match the instructions. Use when an orchestrator dispatches a chore; never for new logic or tests.
-model: anthropic/claude-haiku-5-5
+model: haiku
 thinking: medium
 skills: role-base, role-chore, karpathy-guidelines
 systemPromptMode: append

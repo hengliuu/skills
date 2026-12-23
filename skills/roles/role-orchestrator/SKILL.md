@@ -122,8 +122,8 @@ Report: as role-base says; questions go in the report, not to the human
 
 ## On pi
 
-- Needs [pi-subagents](https://github.com/nicobailon/pi-subagents); the Pi package's agent files
-  register through it as `hengliuu-skills.<role>`. Without it, say so and run the batch solo.
+- Needs [pi-subagents](https://github.com/nicobailon/pi-subagents); the Pi package's extension
+  registers the roles through it as `hengliuu-skills.<role>`. Without it, say so and run the batch solo.
 - Dispatch with the `subagent` tool: `{ agent: "hengliuu-skills.<role>", task, cwd: <worktree> }`,
   or a `tasks` list of those for independent tasks that run together. `cwd` is what puts an
   agent in its worktree, so set it on every dispatch.

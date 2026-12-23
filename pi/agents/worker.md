@@ -2,7 +2,7 @@
 name: worker
 package: hengliuu-skills
 description: Executes one scoped implementation task in a worktree an orchestrator prepared — test first, commits on its own branch, reports. Never pushes, merges or decides product questions. Use when an orchestrator dispatches an implementation task whose cause is known.
-model: anthropic/claude-sonnet-5-5
+model: sonnet
 thinking: medium
 skills: role-base, role-worker, karpathy-guidelines
 systemPromptMode: append
