@@ -38,7 +38,7 @@ class GateRun(unittest.TestCase):
                    "tool_name": tool, "tool_input": tool_input, **tool_input.pop("_extra", {})}
         result = subprocess.run(
             [sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True, text=True,
-            env={**os.environ, "TMPDIR": self.tmp.name, **(env or {})}, check=True)
+            env={**os.environ, "HOME": self.tmp.name, "TMPDIR": self.tmp.name, **(env or {})}, check=True)
         return json.loads(result.stdout) if result.stdout.strip() else None
 
     def assertDenied(self, decision: dict | None) -> None:
@@ -48,6 +48,12 @@ class GateRun(unittest.TestCase):
     def test_code_edit_denied_once_then_passes(self) -> None:
         self.assertDenied(self.run_gate("Edit", file_path="/r/app/main.go"))
         self.assertIsNone(self.run_gate("Edit", file_path="/r/app/main.go"))
+
+    def test_another_users_temp_folder_cannot_switch_the_gate_off(self) -> None:
+        (Path(self.tmp.name) / "hengliuu-skills-gates").touch()
+        self.assertDenied(self.run_gate("Edit", file_path="/r/app/main.go"))
+        folder = Path(self.tmp.name) / ".cache/hengliuu-skills/gates"
+        self.assertEqual(folder.stat().st_mode & 0o777, 0o700)
 
     def test_docs_edit_passes(self) -> None:
         self.assertIsNone(self.run_gate("Write", file_path="/r/README.md"))
@@ -136,7 +142,7 @@ class PiRun(unittest.TestCase):
                    "tool_input": tool_input, "calls": calls or []}
         result = subprocess.run(
             [sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True, text=True,
-            env={**os.environ, "TMPDIR": self.tmp.name}, check=True)
+            env={**os.environ, "HOME": self.tmp.name, "TMPDIR": self.tmp.name}, check=True)
         return json.loads(result.stdout) if result.stdout.strip() else None
 
     def test_code_edit_denied_once_then_passes(self) -> None:
@@ -179,7 +185,7 @@ class PiRun(unittest.TestCase):
                          "tool_name": "edit", "tool_input": {"path": "/r/a.go"}}
         result = subprocess.run([sys.executable, str(GATE)], input=json.dumps(payload_child),
                                 capture_output=True, text=True,
-                                env={**os.environ, "TMPDIR": self.tmp.name}, check=True)
+                                env={**os.environ, "HOME": self.tmp.name, "TMPDIR": self.tmp.name}, check=True)
         self.assertEqual(result.stdout.strip(), "")
 
 

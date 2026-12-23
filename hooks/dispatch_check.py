@@ -16,7 +16,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 PLUGIN = "hengliuu-skills"
@@ -69,11 +68,12 @@ def skill_ran(transcript: str, skill: str) -> bool:
 
 
 def first_time(session: str, key: str) -> bool:
-    marker = Path(tempfile.gettempdir()) / "hengliuu-skills-gates" / re.sub(r"[^\w.-]", "_", f"{session}.{key}")
+    # Not the temp folder: on Linux every user shares it, so another one could plant or block these files.
+    marker = Path.home() / ".cache/hengliuu-skills/gates" / re.sub(r"[^\w.-]", "_", f"{session}.{key}")
     if marker.exists():
         return False
     try:
-        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         marker.touch()
     except OSError:
         return False
