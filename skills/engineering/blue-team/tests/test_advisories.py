@@ -11,6 +11,7 @@ import http.server
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -84,6 +85,8 @@ class World:
             return 200, {"vulnerabilities": [{"cveID": c} for c in self.kev]}, ""
         if url in self.extra:
             return 200, self.extra[url], ""
+        if re.search(r"/@latest$|/latest$|pypi\.org/pypi/[^/]+/json$", url):
+            return 404, None, ""
         raise AssertionError("unexpected request " + url)
 
 
@@ -924,6 +927,38 @@ class CrashTests(Base):
         self.assertEqual(code, 2)
         self.assertEqual(text.count("\n"), 1)
         self.assertIn("RuntimeError: boom", text)
+
+
+class UnreleasedFixTests(Base):
+    """A maintainer can name the patched version before it is published."""
+
+    LATEST = "https://proxy.golang.org/github.com/acme/widget/v2/@latest"
+
+    def scan(self, latest, down=()):
+        self.world.gh["acme/widget"] = [gh_adv()]
+        self.world.extra[self.LATEST] = {"Version": latest}
+        self.world.down += down
+        return run(self.world, self.repo())
+
+    def test_a_fix_that_is_not_published_yet_does_not_fail_the_run(self):
+        code, out = self.scan("v2.3.0")
+        self.assertEqual(code, 0)
+        self.assertIn("fix announced, not published yet (1)", out)
+        self.assertNotIn("fix released", out)
+
+    def test_a_later_release_carries_the_fix(self):
+        code, out = self.scan("v2.4.0")
+        self.assertEqual(code, 1)
+        self.assertIn("fix released (1)", out)
+
+    def test_another_major_or_an_unknown_latest_counts_as_released(self):
+        self.assertTrue(adv.is_published("Go", "github.com/acme/widget/v2", "3.0.0", "v2.9.0"))
+        self.assertTrue(adv.is_published("npm", "widget", "16.3.?", "16.2.0"))
+        self.assertTrue(adv.is_published("npm", "widget", "1.2.3", None))
+        self.assertFalse(adv.is_published("npm", "widget", "1.2.3", "1.2.2"))
+
+    def test_a_failed_lookup_is_exit_2(self):
+        self.assertEqual(self.scan("v2.3.0", ["/@latest"])[0], 2)
 
 
 class ReleaseLineTests(unittest.TestCase):

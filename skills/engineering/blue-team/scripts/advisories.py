@@ -25,7 +25,8 @@ the default) a registry other than the public ones (registry.npmjs.org, registry
 used, never the token lines. Only a count is reported. A GitHub token (GITHUB_TOKEN, GH_TOKEN or `gh auth token`) is sent only to
 api.github.com and never printed. Nothing is cached on disk.
 
-Exit codes: 0 nothing high or critical with a fixed release, 1 at least one, or a malicious
+Exit codes: 0 nothing high or critical with a published fix (a fix the maintainer only
+announced is listed on its own), 1 at least one, or a malicious
 package (OSV MAL- record, fixed release or not), 2 a source
 or file could not be read, a DIR had no supported dependency file, or a default registry hid
 npm packages (the findings that were read are still printed; 2 wins over 1).
@@ -706,8 +707,7 @@ def map_repo(key):
         m = re.match(r"^github\.com/([^/]+)/([^/]+)", name)
         if m:
             return "%s/%s" % m.groups(), None
-        esc = re.sub(r"[A-Z]", lambda c: "!" + c.group().lower(), name)
-        status, data, _ = fetch("https://proxy.golang.org/%s/@v/%s.info" % (esc, ver))
+        status, data, _ = fetch("https://proxy.golang.org/%s/@v/%s.info" % (go_path(name), ver))
         if status != 200:
             return None, "module proxy has no record of %s %s" % (name, ver)
         url = (data.get("Origin") or {}).get("URL")
@@ -733,6 +733,34 @@ def map_repo(key):
         if gh_repo(url):
             return gh_repo(url), None
     return None, "no GitHub repository in the PyPI project_urls"
+
+
+def go_path(name):
+    return re.sub(r"[A-Z]", lambda c: "!" + c.group().lower(), name)
+
+
+def latest_version(item):
+    """(ecosystem, name) -> the newest published version, or None when the registry has no record."""
+    eco, name = item
+    if eco == "Go":
+        _, data, _ = fetch("https://proxy.golang.org/%s/@latest" % go_path(name))
+        return data and data["Version"]
+    if eco == "npm":
+        _, data, _ = fetch("https://registry.npmjs.org/%s/latest" % urllib.parse.quote(name, safe="@"))
+        return data and data["version"]
+    _, data, _ = fetch("https://pypi.org/pypi/%s/json" % urllib.parse.quote(name))
+    return data and data["info"]["version"]
+
+
+def is_published(eco, name, fixed, latest):
+    """A maintainer may name the patched version before it is out. In doubt the fix counts as published."""
+    try:
+        fix, new = vkey(fixed, eco), vkey(latest or "", eco)
+    except ValueError:
+        return True
+    if eco == "Go" and max(fix[0][:1] or (0,)) > max(new[0][:1] + (1,)):
+        return True  # the next major is another module path, @latest does not see it
+    return new >= fix
 
 
 def gh_advisories(repo):
@@ -902,7 +930,9 @@ def render(rep):
     groups = sorted(group(shown, lambda f: (f["package"], f["version"], tuple(f["ids"]))), key=lambda g: rank(g[0]))
     safe = [g for g in groups if not g[0]["malicious"]]
     for title, rows in (("malicious package", [g for g in groups if g[0]["malicious"]]),
-                        ("fix released", [g for g in safe if g[0]["fixed"]]),
+                        ("fix released", [g for g in safe if g[0]["fix_published"]]),
+                        ("fix announced, not published yet", [g for g in safe if g[0]["fixed"]
+                                                              and not g[0]["fix_published"]]),
                         ("no fix yet", [g for g in safe if not g[0]["fixed"]])):
         if rows:
             L += ["%s (%d)" % (title, len(rows))] + [f_line(g) for g in rows] + [""]
@@ -1055,13 +1085,17 @@ def report(argv, out):
     except SOFT as e:
         fail.append(str(e) if isinstance(e, FetchError) else "CISA KEV: unexpected response (%s)" % e)
 
+    merged = {k: merge(k, records[k]) for k in keys}
+    latest = par(latest_version, sorted({k[:2] for k in keys for f in merged[k]
+                                         if f["fixed"] and not f["malicious"]}), fail)
     rep = {"findings": [], "check_by_hand": [], "not_checked": skipped, "failures": sorted(fail),
            "old_contradictions": old, "other_packages": others,
            "checked": {"packages": len(keys), "direct": len(direct), "folders": len(args.dirs), "private": len(priv),
                        "repositories": len({r for r, _ in mapped.values() if r})}}
     for k in keys:
-        for f in merge(k, records[k]):
+        for f in merged[k]:
             f["kev"] = any(i in kev for i in f["ids"])
+            f["fix_published"] = bool(f["fixed"]) and is_published(k[0], k[1], f["fixed"], latest.get(k[:2]))
             for d, rel, is_direct in where(k):
                 rep["findings"].append(dict(f, dir=d, file=rel, direct=is_direct))
         for h in hand[k]:
@@ -1074,7 +1108,7 @@ def report(argv, out):
     out.write(json.dumps(rep, indent=2) + "\n" if args.json else render(rep))
     if fail or hidden:
         return 2
-    return int(any(f["malicious"] or (SEV_RANK[f["severity"]] >= 3 and f["fixed"]) for f in rep["findings"]))
+    return int(any(f["malicious"] or (SEV_RANK[f["severity"]] >= 3 and f["fix_published"]) for f in rep["findings"]))
 
 
 if __name__ == "__main__":
