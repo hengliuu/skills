@@ -8,6 +8,13 @@ file together, in one commit.
 The `sonnet`, `haiku` and `opus` aliases, and `effort`, resolve per provider. On Bedrock,
 Vertex and Foundry they can map to older models that may not support `effort`.
 
+**No version numbers.** The roles name a model family and the harness picks its newest version, so a
+new release needs an update of the harness (`claude update`, `pi update --models`), not of this file.
+It also reaches the roles without a
+review: to hold a version back, pin it on your machine (Claude Code: `ANTHROPIC_DEFAULT_OPUS_MODEL`
+and its siblings; pi: `agentOverrides`, below). Revisit this map when a price, a default effort or
+the family lineup changes.
+
 These are defaults. The dispatch may override effort per call, and a project may raise a
 role in its own `AGENTS.md` (for example worker effort `high`).
 
@@ -30,23 +37,23 @@ The table sets the default. Pick the level for the task, not for the role:
   there costs more than any saving.
 
 Why `medium` for worker and product: the effort scale is calibrated per model, and
-Anthropic's guidance starts agentic coding and multistep tool use at `medium`. Opus 5.5
-defaults to `medium`. Raise a role only after a measured miss at the level below.
+Anthropic's guidance starts agentic coding and multistep tool use at `medium`. Raise a
+role only after a measured miss at the level below.
 
 ## The main session (orchestrator)
 
 The orchestrator runs on the session's model, so the person sets it with `/model`, `/effort`
-and `/advisor`. The setup this repo recommends is **Sonnet 5.5 at `medium` with an Opus 5.5
+and `/advisor`. The setup this repo recommends is **Sonnet at `medium` with an Opus
 advisor**. Start it with `claude --model sonnet --advisor opus`, or run `/advisor opus` inside a
-session. The main session costs half as much per token as Opus 5.5 (see the price table below),
+session. The main session costs half as much per token as Opus (see the price table below),
 and each advisor call adds an Opus-priced read of the whole transcript on top.
 
-- **Escalate to Opus 5.5** (`/model opus`) for one session when the plan is not settled: an
+- **Escalate to Opus** (`/model opus`) for one session when the plan is not settled: an
   architecture, a spec, a batch whose tasks depend on each other. A wrong split sends every
   worker down the wrong path. Add `high` effort for a large decision (architecture, pricing, a
   hard spec).
 - **Where there is no advisor** (Bedrock, Vertex, Foundry, or a harness other than Claude Code),
-  run the main session on Opus 5.5 at `medium`, and let the `designer` role or the human reading
+  run the main session on Opus at `medium`, and let the `designer` role or the human reading
   the plan stand in for the advisor's plan check.
 - **One session per topic.** Every turn re-reads the whole conversation, so a long session
   costs more per message whatever the model. Start a new session when the topic changes,
@@ -80,8 +87,8 @@ What the advisor is and is not, from Anthropic's docs (checked 2026-11-07):
   instead.
 - **Claude Code and the Anthropic API only.** It is experimental, and it is not available on
   Bedrock, Vertex or Foundry.
-- **The advisor must rank at or above the main model.** Sonnet 5.5 accepts Fable, Opus 5 or later
-  and Sonnet 5.5. Claude Code does not attach a weaker advisor and shows that in `/advisor`, so
+- **The advisor must rank at or above the main model.** For Sonnet that means Fable, Opus
+  or the same Sonnet. Claude Code does not attach a weaker advisor and shows that in `/advisor`, so
   check it there when the advisor never seems to speak.
 - `--advisor` is not listed in `claude --help`. `/advisor opus` saves the choice as `advisorModel`.
 
@@ -92,12 +99,13 @@ many tasks are redone.
 
 ## Model cost, and why `fable` is not a saving
 
-First-party API prices per million tokens (input / output), from Anthropic's model table
-cached 2026-10-06: Fable 5.1 $10 / $50, Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5
+First-party API prices per million tokens (input / output), a snapshot of
+[Anthropic's model table](https://platform.claude.com/docs/en/about-claude/models/overview) read
+2026-12-24: Fable 5.2 $8 / $40, Opus 5.6 $4 / $20, Sonnet 5.6 $2 / $10, Haiku 5.5
 $0.10 / $0.50 (prompts up to 100K tokens).
 
-Fable 5.1 is the most capable and the most expensive model, 2.5 times Opus 5.5. Its
-"separate weekly limit" on a Max plan does not keep it off the main weekly limit: on
+Fable is the most capable and the most expensive model, twice the price of Opus in that snapshot.
+Its "separate weekly limit" on a Max plan does not keep it off the main weekly limit: on
 2026-10-13 a night of Fable subagents moved one account's main weekly usage from 78% to
 95%. This is an observation from one account's Usage screen, not a documented rule.
 Never move work to Fable to save usage.
@@ -143,19 +151,20 @@ overrides every effort setting, so leave it unset in sessions that dispatch role
 
 ## Pi
 
-The agent files in `pi/agents/` are loaded by [pi-subagents](https://github.com/nicobailon/pi-subagents)
-and register as `hengliuu-skills.<role>` (their `package` field), so they never shadow its
-builtin `worker` and `reviewer`. Pi's `thinking` takes Claude Code's `effort` levels.
+The Pi extension registers the files in `pi/agents/` with [pi-subagents](https://github.com/nicobailon/pi-subagents)
+as `hengliuu-skills.<role>` (their `package` field), so they never shadow its builtin `worker` and
+`reviewer`. At session start it turns each family into the newest `anthropic/claude-<family>-<version>`
+pi lists. Pi's `thinking` takes Claude Code's `effort` levels.
 
 | Role | `model` | `thinking` | `tools` | `skills` |
 | --- | --- | --- | --- | --- |
 | orchestrator | — | — | — | — |
-| worker | `anthropic/claude-sonnet-5-5` | `medium` | — | `role-base`, `role-worker`, `karpathy-guidelines` |
-| chore | `anthropic/claude-haiku-5-5` | `medium` | — | `role-base`, `role-chore`, `karpathy-guidelines` |
-| designer | `anthropic/claude-opus-5-5` | `high` | — | `role-base`, `role-designer`, `karpathy-guidelines` |
-| reviewer | `anthropic/claude-opus-5-5` | `high` | `read`, `grep`, `find`, `ls`, `bash` | `role-reviewer`, `karpathy-guidelines` |
-| product | `anthropic/claude-opus-5-5` | `medium` | — | `role-product` |
-| project-manager | `anthropic/claude-opus-5-5` | `medium` | — | `role-project-manager` |
+| worker | `sonnet` | `medium` | — | `role-base`, `role-worker`, `karpathy-guidelines` |
+| chore | `haiku` | `medium` | — | `role-base`, `role-chore`, `karpathy-guidelines` |
+| designer | `opus` | `high` | — | `role-base`, `role-designer`, `karpathy-guidelines` |
+| reviewer | `opus` | `high` | `read`, `grep`, `find`, `ls`, `bash` | `role-reviewer`, `karpathy-guidelines` |
+| product | `opus` | `medium` | — | `role-product` |
+| project-manager | `opus` | `medium` | — | `role-project-manager` |
 
 - **`skills`** are bare names: pi has no plugin namespace. Install the skills one way only (the
   Pi package or `npx skills`), or pi keeps the first copy it finds and warns about the rest.
@@ -167,5 +176,6 @@ builtin `worker` and `reviewer`. Pi's `thinking` takes Claude Code's `effort` le
 ## Sources
 
 Checked 2026-10-11 against Claude Code 2.1.296. The advisor facts in the profiles section
-were read from code.claude.com/docs/en/advisor on 2026-11-07 and not run locally. The `autoCompactWindow`
-range and the namespacing rule came from a local `--plugin-dir` experiment.
+were read from code.claude.com/docs/en/advisor on 2026-11-07 and not run locally. Prices were read on
+2026-12-24, and the Pi registration was run that day on pi 1.11.0 with pi-subagents 0.91.0. The
+`autoCompactWindow` range and the namespacing rule came from a local `--plugin-dir` experiment.

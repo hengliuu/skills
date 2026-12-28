@@ -2,23 +2,25 @@
  * The pi side of hooks/hooks.json: the Golden Rules in every session, a setup note when a
  * prerequisite is missing, and the one-shot gates of hooks/gate.py. The gate logic stays in
  * Python, so both harnesses share it and its tests; this file only translates pi's events.
+ * It also registers the roles in pi/agents with pi-subagents, each on its family's newest model.
  */
 
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, type ExtensionContext, parseFrontmatter } from "@earendil-works/pi-coding-agent";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const RULES = resolve(ROOT, "skills/workflow/golden-rules/AGENTS.md");
 const GATE = resolve(ROOT, "hooks/gate.py");
+const ROLES = resolve(ROOT, "pi/agents");
 const GATED_TOOLS = new Set(["edit", "write", "bash"]);
 const SKILL_COMMAND = /^<skill name="([^"]+)"/;
 // pi-subagents marks the children it spawns; gate.py skips subagents, as it does on Claude Code.
 const IS_SUBAGENT = process.env.PI_SUBAGENT_CHILD === "1";
 
-const SETUP_NOTES: Array<[(skills: string[], tools: string[]) => boolean, string]> = [
+const SETUP_NOTES: Array<[(skills: string[], tools: string[], rolesAnswered: boolean) => boolean, string]> = [
 	[
 		(skills) => !skills.includes("using-superpowers"),
 		"superpowers is not installed, and these skills hand planning, TDD and review to it. Install: `pi install git:github.com/obra/superpowers`",
@@ -27,10 +29,19 @@ const SETUP_NOTES: Array<[(skills: string[], tools: string[]) => boolean, string
 		(_skills, tools) => !tools.includes("subagent"),
 		"pi-subagents is not installed, so the roles (`hengliuu-skills.worker` and the rest) cannot be dispatched. Install: `pi install npm:pi-subagents`",
 	],
+	[
+		(_skills, tools, rolesAnswered) => tools.includes("subagent") && !rolesAnswered,
+		"the installed pi-subagents did not register the roles (`hengliuu-skills.worker` and the rest), so they cannot be dispatched. It needs 0.70.1 or later: `pi update npm:pi-subagents`",
+	],
 ];
 
 export default function hengliuuSkills(pi: ExtensionAPI) {
 	if (IS_SUBAGENT) return;
+
+	let rolesAnswered = false;
+	pi.on("session_start", (_event, ctx) => {
+		rolesAnswered = registerRoles(pi, ctx);
+	});
 
 	pi.on("before_agent_start", (event) => {
 		const options = event.systemPromptOptions;
@@ -40,7 +51,7 @@ export default function hengliuuSkills(pi: ExtensionAPI) {
 
 		const skills = (options.skills ?? []).map((skill) => skill.name);
 		const tools = pi.getAllTools().map((tool) => tool.name);
-		const notes = SETUP_NOTES.filter(([missing]) => missing(skills, tools)).map(([, note]) => `- ${note}`);
+		const notes = SETUP_NOTES.filter(([missing]) => missing(skills, tools, rolesAnswered)).map(([, note]) => `- ${note}`);
 		if (notes.length > 0) {
 			options.sections.hengliuu_setup =
 				"Say each note once, and only when the task needs what it names:\n" + notes.join("\n");
@@ -67,6 +78,45 @@ export default function hengliuuSkills(pi: ExtensionAPI) {
 		}
 		return undefined;
 	});
+}
+
+/**
+ * pi-subagents takes only full model ids from an agent file, so the files name a family and the
+ * version is filled in here. The model and thinking in `subagents.agentOverrides` still win.
+ * Returns false when no pi-subagents that takes registrations is listening.
+ */
+function registerRoles(pi: ExtensionAPI, ctx: ExtensionContext): boolean {
+	let answered = true;
+	for (const file of readdirSync(ROLES).filter((name) => name.endsWith(".md"))) {
+		const { frontmatter, body } = parseFrontmatter<Record<string, any>>(readFileSync(resolve(ROLES, file), "utf8"));
+		const { name, package: namespace, model, tools, skills, ...rest } = frontmatter;
+		const request: { version: 1; name: string; definition: object; result?: { ok: boolean; error?: Error } } = {
+			version: 1,
+			name: `${namespace}.${name}`,
+			definition: {
+				...rest,
+				systemPrompt: body,
+				model: `anthropic/${newestModel(model, ctx)}`,
+				skills: skills.split(", "),
+				...(tools ? { tools: tools.split(", ") } : {}),
+			},
+		};
+		pi.events.emit("pi-subagents:runtime-agent-register:v1", request);
+		if (!request.result) answered = false;
+		else if (request.result.error) ctx.ui.notify(`${request.name}: ${request.result.error.message}`, "warning");
+	}
+	return answered;
+}
+
+/** With no match the family name goes through, and pi-subagents names the unknown model at launch. */
+function newestModel(family: string, ctx: ExtensionContext): string {
+	// At most two digits, so a date such as claude-opus-4-20250514 is not read as a version.
+	const versioned = new RegExp(`^claude-${family}-\\d{1,2}(-\\d{1,2})?$`);
+	const ids = ctx.modelRegistry
+		.getAll()
+		.filter((model) => model.provider === "anthropic" && versioned.test(model.id))
+		.map((model) => model.id);
+	return ids.sort((a, b) => b.localeCompare(a, "en", { numeric: true }))[0] ?? family;
 }
 
 /** Only what gate.py reads: skill-file reads, subagent dispatches and /skill: commands. */

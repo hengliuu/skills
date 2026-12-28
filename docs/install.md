@@ -84,7 +84,7 @@ to symlink, and it works the same on macOS, Linux and Windows.
 ## Setup on pi
 
 [pi](https://pi.dev) installs this repo as a Pi package: the skills, an extension that loads
-the global context and runs the gates, and the six roles as agent files.
+the global context and runs the gates, and registers the six roles.
 
 1. **Install superpowers** (mandatory). Its Pi package also loads `using-superpowers` into
    every session:
@@ -92,7 +92,7 @@ the global context and runs the gates, and the six roles as agent files.
    pi install git:github.com/obra/superpowers
    ```
 2. **Install pi-subagents** (mandatory for the roles). Pi has no subagent tool of its own, and
-   the role agent files register through this package:
+   the extension registers the roles through this package, version 0.70.1 or later:
    ```
    pi install npm:pi-subagents
    ```
@@ -109,7 +109,10 @@ the global context and runs the gates, and the six roles as agent files.
    `pi install git:github.com/hengliuu/skills` follows `main` instead of the published version. Use
    one of the two: pi treats them as different packages and would load both.
    Skills keep their bare names (`karpathy-guidelines`), and the roles register as
-   `hengliuu-skills.<role>`. Install the skills **one way only**: if you also ran
+   `hengliuu-skills.<role>`. To change a role's model or thinking on your
+   machine, use `subagents.agentOverrides`; its other fields do not reach these roles. Do not add an
+   agent file of the same name: pi-subagents refuses to launch anything while two agents share a name.
+   Install the skills **one way only**: if you also ran
    `npx skills add`, pi keeps the first copy it finds and warns about every other one. Remove
    those (`npx skills remove`) or exclude them in `~/.pi/agent/settings.json` (`skills`:
    `"-~/.agents/skills/<name>"`).

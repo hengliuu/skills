@@ -36,9 +36,11 @@ skills, context, hooks and manifests. Read `README.md` for what's inside and how
 - `package.json` and `pi/` — the same tree as a Pi package. `pi/extensions/hengliuu-skills.ts` is
   the pi side of `hooks/hooks.json`: it adds the Golden Rules and a setup note to the system prompt
   and sends `edit`, `write` and `bash` calls to `hooks/gate.py` (payload `harness: "pi"`), so gate
-  logic and its tests stay in Python. `pi/agents/*.md` are the roles for pi-subagents, registered
-  as `hengliuu-skills.<role>` and kept in step with the model map's Pi table by
-  `test_model_map.py`. `map_gate.py`, `dispatch_check.py` and jev's hooks are not ported.
+  logic and its tests stay in Python. `pi/agents/*.md` are the roles, which the extension
+  registers with pi-subagents as `hengliuu-skills.<role>`. Their `model` is a family (`opus`), never a
+  version: the extension picks the newest one pi lists. `test_model_map.py` keeps them in step with the
+  model map's Pi table, and `scripts/pi_smoke.mjs` checks the registration.
+  `map_gate.py`, `dispatch_check.py` and jev's hooks are not ported.
 - `hooks/hooks.json` — all hooks of the plugin. The SessionStart hook injects the Golden Rules and warns
   when the superpowers prerequisite isn't installed (it accepts a plugin install or a skills-CLI install
   in `~/.claude/skills/` or project `.claude/skills/`). EGM is optional and gets no warning:

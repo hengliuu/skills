@@ -2,7 +2,7 @@
 name: reviewer
 package: hengliuu-skills
 description: Read-only reviewer of a branch against its base through the project's lenses — severity, file:line, a concrete failure scenario and the smallest fix. Changes nothing. Use before an orchestrator merges a branch.
-model: anthropic/claude-opus-5-5
+model: opus
 thinking: high
 tools: read, grep, find, ls, bash
 skills: role-reviewer, karpathy-guidelines
