@@ -1,6 +1,6 @@
 {
   "name": "hengliuu-skills",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "A personal agentic engineering workflow for AI coding harnesses: the Golden Rules working-style file, a planning-to-review workflow with gates, engineering guidelines, and portable agent roles. Works as a Claude Code plugin, as a Pi package, or on any harness through the skills CLI. On Claude Code, one-shot gates stop the first code write before karpathy-guidelines and the first work-branch merge before a review (HENGLIUU_GATES=off disables them). Layers on superpowers, installed separately, and optionally on EGM. An optional jev skill adds a fast judgment layer through your own TypeSafe key, and stays off until you allow folders.",
   "author": {
     "name": "Hengky",
@@ -27,6 +27,7 @@
     "./skills/workflow/intent-capture",
     "./skills/workflow/loop-discipline",
     "./skills/workflow/workflow-map",
+    "./skills/engineering/blue-team",
     "./skills/engineering/claude-md-author",
     "./skills/engineering/jev",
     "./skills/engineering/karpathy-guidelines",

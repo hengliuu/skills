@@ -126,6 +126,7 @@ tool is available.
 | chore | `haiku` | `medium` | `100000` | — | `hengliuu-skills:role-base`, `hengliuu-skills:role-chore`, `hengliuu-skills:karpathy-guidelines` |
 | designer | `opus` | `high` | `300000` | — | `hengliuu-skills:role-base`, `hengliuu-skills:role-designer`, `hengliuu-skills:karpathy-guidelines` |
 | reviewer | `opus` | `high` | `300000` | `Read`, `Grep`, `Glob`, `Bash`, `Skill` | `hengliuu-skills:role-reviewer`, `hengliuu-skills:karpathy-guidelines` |
+| security-reviewer | `opus` | `high` | `300000` | `Read`, `Grep`, `Glob`, `Bash`, `Skill` | `hengliuu-skills:role-reviewer`, `hengliuu-skills:blue-team` |
 | product | `opus` | `medium` | — | — | `hengliuu-skills:role-product` |
 | project-manager | `opus` | `medium` | — | — | `hengliuu-skills:role-project-manager` |
 
@@ -163,6 +164,7 @@ pi lists. Pi's `thinking` takes Claude Code's `effort` levels.
 | chore | `haiku` | `medium` | — | `role-base`, `role-chore`, `karpathy-guidelines` |
 | designer | `opus` | `high` | — | `role-base`, `role-designer`, `karpathy-guidelines` |
 | reviewer | `opus` | `high` | `read`, `grep`, `find`, `ls`, `bash` | `role-reviewer`, `karpathy-guidelines` |
+| security-reviewer | `opus` | `high` | `read`, `grep`, `find`, `ls`, `bash` | `role-reviewer`, `blue-team` |
 | product | `opus` | `medium` | — | `role-product` |
 | project-manager | `opus` | `medium` | — | `role-project-manager` |
 

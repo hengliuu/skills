@@ -22,6 +22,7 @@ or `subagent-driven-development`; `workflow-map` makes that call.
 | **chore** | A mechanical edit the instructions fully determine, plus one named check | New logic, new tests, judgment calls. Stops when code and instructions disagree |
 | **designer** | Specs, boards, investigations, root-cause hunts, audits | Ship behaviour without a test; decide product calls |
 | **reviewer** | Read-only review of a branch through the project's lenses | Edit, commit, check out in shared folders, run heavy suites |
+| **security-reviewer** | A second, read-only review from the attacker's side (`blue-team`) | Replace the reviewer. Send traffic to a deployed host |
 | **product** | Positioning, pricing, onboarding, launch, copy review; one recommendation | Write code; cite terms from memory |
 | **project-manager** | Tracker structure and sync: story per requirement, states by group, Definition of Done, status from evidence, bulk changes after approval | Write code or specs; set a status without evidence; change the tracker before the human approves the change list |
 
@@ -42,6 +43,7 @@ pick goes to the human with both candidates.
 | Cause unknown, or a worker failed verification twice | designer (root cause), then worker | medium, high only after a miss at medium, xhigh only after a miss at high |
 | Spec, board, audit, architecture | designer | high (medium for an investigation with no visual output) |
 | Branch before merge, touching what the project's review triggers name | reviewer | high |
+| Branch that touches a security surface (the project's list, or the one in `blue-team`) | security-reviewer, after the reviewer | high |
 | Copy or positioning question | product | medium |
 | Tracker structure, backlog reconciliation, status sync from evidence | project-manager | medium |
 | A task inside a domain the project maps to its own agent | that project agent | its own |

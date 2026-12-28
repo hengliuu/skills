@@ -94,7 +94,7 @@ Two things in it matter to people, not only to agents:
 | 2 Design | spec | `brainstorming`, then `grill-me` on the spec before approving it. A large or medium feature goes through EGM instead: `egm-brainstorm`, `egm-draft`, `egm-review` (two stages for a medium one), `egm-resolve`, then a pull request for a human to approve |
 | 3 Build | plan | `writing-plans`; plan status written back to the file; the project's own conventions carry the standard. On the EGM path, the approved design doc plus a task table is the plan |
 | 4 Test | verified output | `test-driven-development`, `verification-before-completion` |
-| 5 Deploy | diff, PR, findings | `role-reviewer`, `receiving-code-review`, `/commit-group` |
+| 5 Deploy | diff, PR, findings | `role-reviewer`, the `security-reviewer` role when the diff touches a security surface, `receiving-code-review`, `/commit-group` |
 | 6 Maintain | a new intent | `intent-capture` again, and `egm-drift-report` weekly where EGM design docs exist |
 
 Third-party skills in that table install separately. See the install guide's
