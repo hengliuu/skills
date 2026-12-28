@@ -17,7 +17,9 @@ that not even their names leave the machine. It also reads `GOPRIVATE` and the r
 **deployed**, not on your working copy, because that is what an attacker meets. Exit 1 means a
 high or critical finding with a fixed release, or a package reported as malicious. Exit 2 means a
 source failed, or a folder held no dependency file it can read, so the result is incomplete. A malicious package is an incident, not an upgrade:
-go to [triage](triage.md) first. Read `check by hand` and `not checked` as open questions, never as clean.
+go to [triage](triage.md) first. Read `check by hand` and `not checked` as open questions,
+never as clean. `Fix announced, not published yet` means there is nothing to upgrade to: judge
+reachability and look for a stopgap.
 
 A green scanner is no evidence against an advisory of the last few weeks. Check that the scanner
 knows it before you lean on its silence.
