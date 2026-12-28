@@ -1,7 +1,7 @@
 {
   "name": "hengliuu-skills",
-  "version": "1.8.0",
-  "description": "The hengliuu-skills workflow as a Pi package: the Golden Rules in every session, the one-shot karpathy and review gates, the skills, and the six roles as pi-subagents agents.",
+  "version": "1.9.0",
+  "description": "The hengliuu-skills workflow as a Pi package: the Golden Rules in every session, the one-shot karpathy and review gates, the skills, and the seven roles as pi-subagents agents.",
   "keywords": ["pi-package", "pi", "skills", "agent-skills", "claude-code"],
   "files": ["skills", "pi", "hooks/gate.py", "WORKFLOW.md", "!**/tests", "!**/__pycache__"],
   "license": "MIT",

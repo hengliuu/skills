@@ -84,7 +84,7 @@ to symlink, and it works the same on macOS, Linux and Windows.
 ## Setup on pi
 
 [pi](https://pi.dev) installs this repo as a Pi package: the skills, an extension that loads
-the global context and runs the gates, and registers the six roles.
+the global context and runs the gates, and registers the seven roles.
 
 1. **Install superpowers** (mandatory). Its Pi package also loads `using-superpowers` into
    every session:

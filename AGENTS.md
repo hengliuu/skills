@@ -17,7 +17,10 @@ skills, context, hooks and manifests. Read `README.md` for what's inside and how
     session by the SessionStart hook), `workflow-map` (the router: it owns the stage-to-skill table and
     the execution-tier decision, so those live in exactly one place), `intent-capture`, `commit-group`
     and `loop-discipline`.
-  - `skills/engineering/` holds `karpathy-guidelines`, `claude-md-author` and `jev`. `jev` is optional: its
+  - `skills/engineering/` holds `karpathy-guidelines`, `claude-md-author`, `blue-team` and `jev`. `blue-team`
+    is also what turns the reviewer into the `security-reviewer` agent, and its `scripts/advisories.py` sends
+    package names and versions only: keep it so, and run
+    `python3 -m unittest discover -s skills/engineering/blue-team/tests` after changing it. `jev` is optional: its
     scripts call TypeSafe's cloud API with the user's own key, so its hooks stay off until a folder is in
     `~/.claude/jev/config.json` `hooks_allow`. Setup and troubleshooting live in its `references/setup.md`.
   - `skills/roles/` holds `role-orchestrator` (a main session running a batch of independent tasks, one
@@ -28,7 +31,7 @@ skills, context, hooks and manifests. Read `README.md` for what's inside and how
     `disable-model-invocation` (it blocks preloading). They use `user-invocable: false` and a "load
     only when dispatched" description. No project names in them: a project's ports, locks and checks
     belong in that project's `AGENTS.md` Agents section.
-- `agents/*.md` — thin Claude Code wrappers for the six roles: frontmatter (model, effort,
+- `agents/*.md` — thin Claude Code wrappers for the seven roles: frontmatter (model, effort,
   `autoCompactWindow`, preloaded skills) plus a two-line body, nothing else. They preload skills by
   **namespaced** name (`hengliuu-skills:role-worker`) because a bare name resolves to a project or user
   skill of the same name first. `autoCompactWindow` takes an integer (`300000`, never `300K`: that is

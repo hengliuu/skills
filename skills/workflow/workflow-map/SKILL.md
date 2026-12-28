@@ -57,6 +57,8 @@ what is already in your hands.
 | An EGM design doc with status `Approved`, set when a human approves its pull request | add the [task table](references/task-table.md) after its build steps, and the doc is the plan | a plan |
 | A plan that has been approved | pick a tier, below, from its task table | working code |
 | Code finished, nobody has looked at it | the `reviewer` role (`role-reviewer`) | findings |
+| Code reviewed, and the diff touches a security surface (the project's list, or the one in `blue-team`) | the `security-reviewer` role (`blue-team`) | findings from the attacker's side |
+| A CVE, a scanner export, or an incident report or alert from production | `blue-team` | a verdict or a triage, then `intent-capture` or a fix |
 | A worker's branch waiting for a human | the `reviewer` role, then the human approves | approve, or a repair |
 | Review findings in hand | `receiving-code-review` | fixes, or a reasoned rebuttal |
 | Work verified, nothing committed | `commit-group` | atomic commits |

@@ -2,7 +2,7 @@
 
 Portable agent roles for one way of working: a main session (the orchestrator) runs a batch of independent tasks with unnamed subagents, one worktree and branch each, and assembles the batch by cherry-pick.
 
-Role behaviour lives in skills, so it travels to any harness through the skills CLI. On Claude Code, six thin agents in [`agents/`](../../agents) preload those skills and set each role's model and effort. The role skills set `user-invocable: false` and say in their descriptions that they load only when dispatched, so an ordinary session does not pick them up.
+Role behaviour lives in skills, so it travels to any harness through the skills CLI. On Claude Code, seven thin agents in [`agents/`](../../agents) preload those skills and set each role's model and effort. The role skills set `user-invocable: false` and say in their descriptions that they load only when dispatched, so an ordinary session does not pick them up.
 
 | Skill | What it does |
 | --- | --- |
@@ -23,10 +23,11 @@ Role behaviour lives in skills, so it travels to any harness through the skills 
 | `hengliuu-skills:chore` | haiku | medium | `role-base`, `role-chore`, `karpathy-guidelines` |
 | `hengliuu-skills:designer` | opus | high | `role-base`, `role-designer`, `karpathy-guidelines` |
 | `hengliuu-skills:reviewer` | opus | high | `role-reviewer`, `karpathy-guidelines`, with tools limited to `Read, Grep, Glob, Bash, Skill` |
+| `hengliuu-skills:security-reviewer` | opus | high | `role-reviewer`, `blue-team`, with the reviewer's tools |
 | `hengliuu-skills:product` | opus | medium | `role-product` |
 | `hengliuu-skills:project-manager` | opus | medium | `role-project-manager` |
 
-The reviewer is read-only by instruction. It has Bash, so the role skill tells it to change nothing.
+The reviewer and the security reviewer are read-only by instruction. They have Bash, so the role skill tells them to change nothing. The security reviewer has no role skill of its own: it is the reviewer with the [blue-team](../engineering/blue-team/SKILL.md) skill, dispatched in addition when a diff touches a security surface.
 
 The [model map](role-orchestrator/references/model-map.md) is the single source for these values, and a unit test fails when an agent file drifts from it.
 

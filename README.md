@@ -21,8 +21,8 @@ effort.
 2. **Gates, not suggestions.** Hooks pause the first code edit of a session until the
    coding guidelines are loaded, and the first merge until a reviewer has run. Each gate
    fires once, so it is a stop to think, never a loop. The hooks have their own test suite.
-3. **Roles with their own model and effort.** Six agents (worker, chore, designer,
-   reviewer, product, project manager) each work in their own git worktree, on the model
+3. **Roles with their own model and effort.** Seven agents (worker, chore, designer,
+   reviewer, security reviewer, product, project manager) each work in their own git worktree, on the model
    the job needs: mechanical edits on Haiku, implementation on Sonnet, design, review,
    product and tracker calls on Opus.
 4. **One map from request to merge.** `workflow-map` routes each piece of work to the
@@ -113,6 +113,7 @@ See [docs/install.md](docs/install.md).
 |---|---|
 | [`karpathy-guidelines`](skills/engineering/karpathy-guidelines/SKILL.md) | Surface assumptions, write the minimum, keep the diff surgical, name the check |
 | [`claude-md-author`](skills/engineering/claude-md-author/SKILL.md) | Writes and slims `AGENTS.md` and `CLAUDE.md` so every line earns its place |
+| [`blue-team`](skills/engineering/blue-team/SKILL.md) | Defends an app you own: reviews a risky diff from the attacker's side, judges whether an advisory really reaches your code, and triages an incident report. Its script asks the maintainers' own advisories, which scanners list days later |
 | [`jev`](skills/engineering/jev/SKILL.md) | Optional. A fast, cheap second opinion from TypeSafe's Jev: scores and filters long lists, re-picks each plan task's role and effort, and flags diff hunks worth a second look. Needs your own TypeSafe key |
 
 ### [Roles](skills/roles)
@@ -128,7 +129,7 @@ See [docs/install.md](docs/install.md).
 | [`role-project-manager`](skills/roles/role-project-manager/SKILL.md) | Tracker structure and sync: story per requirement, states by group, Definition of Done, status from evidence |
 | [`role-base`](skills/roles/role-base/SKILL.md) | The contract every dispatched role shares |
 
-On Claude Code, six thin agents in [`agents/`](agents) preload these skills and set each
+On Claude Code, seven thin agents in [`agents/`](agents) preload these skills and set each
 role's model and effort.
 
 The [model map](skills/roles/role-orchestrator/references/model-map.md) also sets up the main
@@ -149,8 +150,8 @@ skills you choose. These skills own the process around the code, not the code st
 ```
 .claude-plugin/   marketplace and plugin manifests
 skills/           workflow, engineering and roles, one folder per skill
-agents/           the six role agents for Claude Code
-pi/               the Pi package's extension and the six role agents for pi-subagents
+agents/           the seven role agents for Claude Code
+pi/               the Pi package's extension and the seven role agents for pi-subagents
 package.json      the Pi package manifest
 hooks/            session-start rules, gates and their tests
 templates/        a starter AGENTS.md for your own projects
